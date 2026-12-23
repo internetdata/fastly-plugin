@@ -38,9 +38,11 @@ Every request reaches your site with the visitor in the `X-InternetData` header,
 `result` is the API's answer with the fields your plan includes, and a field it doesn't include is absent, never `false`. `matched` says whether the visitor matched your rules, and `signals` which ones. `exempt` is `verified-bot` for a crawler let through, and `error` says why a lookup failed.
 
 ```php
- = json_decode(['HTTP_X_INTERNETDATA'] ?? 'null', true);
- = ['result']['location']['country'] ?? null;
+$visitor = json_decode($_SERVER['HTTP_X_INTERNETDATA'] ?? 'null', true);
+$country = $visitor['result']['location']['country'] ?? null;
 ```
+
+Fastly never caches what it fetched with a visitor's record on it, since the next visitor would be served theirs. Images, scripts, stylesheets and fonts carry no record and are cached as your site says, and so is everything else once `FORWARD` is `false`. Your rules apply to every path alike.
 
 ## Settings
 
@@ -56,7 +58,7 @@ fastly config-store-entry create --store-id=<the store's ID> --key=BLOCK_COUNTRI
 | `BLOCK_COUNTRIES` | | Countries to act on, as two-letter codes, such as `CU, IR, KP` |
 | `ALLOW_COUNTRIES` | | The only countries to let through; set this or `BLOCK_COUNTRIES` |
 | `BLOCK_ASNS` | | Networks to act on by AS number, such as `AS9009, AS14061` |
-| `BLOCK_COMPANIES` | | Companies to act on by domain or full name, such as `example.com, Example Hosting Inc` |
+| `BLOCK_COMPANIES` | | Companies to act on by domain or full name, separated by semicolons, such as `example.com; Example Hosting, Inc.` |
 | `ACTION` | `block` | `block` answers a visitor who matches with a `403`; `log` lets them through marked |
 | `ALLOW_IPS` | | Addresses and ranges never looked up, such as `203.0.113.7, 2001:db8::/32` |
 | `ALLOW_PATHS` | | Path prefixes never looked up, such as `/webhooks/, /api/health` |
@@ -87,7 +89,7 @@ On a paid plan, a crawler whose operator vouches for its address, such as Google
 
 ## Costs and failures
 
-Static files are never looked up. An address's answer is kept for an hour in the cache of each Fastly location, for every visitor who comes through it. If the API doesn't answer within `TIMEOUT_MS`, or your quota is used up, the visitor goes through and the header says why, unless `FAIL_CLOSED` is `true`. A setting that's wrong stops the service checking anyone until it's fixed, and its log names it: `fastly log-tail` shows it.
+An address is looked up once an hour in each Fastly location, whatever it asks for, and the answer is kept in that location's cache. If the API doesn't answer within `TIMEOUT_MS`, or your quota is used up, the visitor goes through and the header says why, unless `FAIL_CLOSED` is `true`. A setting that's wrong stops the service checking anyone until it's fixed, and its log names it: `fastly log-tail` shows it.
 
 ## What it sends
 
@@ -95,7 +97,7 @@ The visitor's IP address, with your API key, to `https://api.internetdata.io`. N
 
 ## Development
 
-`npm install`, set your site and your key under `[local_server]` in `fastly.toml`, then `npm start`. Every visitor is `127.0.0.1` there, a private address, so nothing is looked up. `npm run build:e2e && npm run e2e` runs the service in Fastly's local runtime, [Viceroy](https://github.com/fastly/Viceroy), against stand-ins for the API and your site.
+`npm install`, set your site under `[local_server]` in `fastly.toml` and your key in the `INTERNETDATA_API_KEY` environment variable, then `npm start`. Every visitor is `127.0.0.1` there, a private address, so nothing is looked up. `npm run build:e2e && npm run e2e` runs the service in Fastly's local runtime, [Viceroy](https://github.com/fastly/Viceroy), against stand-ins for the API and your site.
 
 ## Other Libraries
 

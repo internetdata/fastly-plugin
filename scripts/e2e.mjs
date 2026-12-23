@@ -54,12 +54,14 @@ async function serve(settings) {
         'manifest_version = 3', 'name = "test"', 'language = "javascript"',
         `[local_server.backends.internetdata]\nurl = "http://127.0.0.1:${api}"`,
         `[local_server.backends.origin]\nurl = "http://127.0.0.1:${site}"`,
-        '[[local_server.secret_stores.internetdata]]\nkey = "INTERNETDATA_API_KEY"\ndata = "test-key"',
+        '[[local_server.secret_stores.internetdata]]\nkey = "INTERNETDATA_API_KEY"\nenv = "INTERNETDATA_API_KEY"',
         '[local_server.config_stores.internetdata]\nformat = "inline-toml"\n[local_server.config_stores.internetdata.contents]',
         ...Object.entries(settings).map(([key, value]) => `"${key}" = "${value}"`),
     ].join('\n'));
     const wasm = new URL('../bin/e2e.wasm', import.meta.url).pathname;
-    const app = spawn(viceroy, ['serve', '-C', config, '--addr', `127.0.0.1:${port}`, wasm]);
+    const app = spawn(viceroy, ['serve', '-C', config, '--addr', `127.0.0.1:${port}`, wasm], {
+        env: { ...process.env, INTERNETDATA_API_KEY: 'test-key' },
+    });
     running.push(() => app.kill());
     let log = '';
     for (const stream of [app.stdout, app.stderr]) {
@@ -100,9 +102,15 @@ try {
     await plain.get('/again', VPN);
     assert.equal(lookups.length, 1, 'Fastly\'s cache keeps the answer from one request to the next');
 
-    await plain.get('/logo.svg', '185.65.134.2');
+    await plain.get('/v6', '2606:4700::1111');
+    await plain.get('/v6', '2606:4700::1111');
+    assert.equal(lookups.length, 2, 'an IPv6 address\'s too');
+
+    assert.equal((await (await plain.get('/logo.svg', VPN)).json()).visitor, null, 'what Fastly caches carries no record');
+    assert.equal((await rules.get('/index.php/x.css', VPN)).status, 403, 'and is refused as any other path');
+    lookups.length = 0;
     await rules.get('/health', '185.65.134.3');
-    assert.equal(lookups.length, 1, 'a static file or an allowed path is not looked up');
+    assert.equal(lookups.length, 0, 'an allowed path is not looked up');
 
     const refused = await rules.get('/', VPN, { accept: 'text/html' });
     assert.deepEqual([refused.status, refused.headers.get('content-type')], [403, 'text/html; charset=utf-8']);

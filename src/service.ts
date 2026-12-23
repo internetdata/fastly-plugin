@@ -11,7 +11,7 @@ import { createCore } from '@internetdata/internetdata/middleware';
 import { cachedFetch, type Store } from '../lib/cache.ts';
 import { createClient, onceEach } from '../lib/client.ts';
 import { isAllowed, parseSettings, type Env, type Parsed } from '../lib/config.ts';
-import { RECORD_HEADER, headerValue, visitorRecord } from '../lib/record.ts';
+import { RECORD_HEADER, headerValue, visitorRecord, withoutRecord } from '../lib/record.ts';
 import { refusal } from '../lib/refusal.ts';
 import { judge } from '../lib/rules.ts';
 
@@ -27,14 +27,12 @@ const SETTINGS = [
     'ALLOW_IPS', 'ALLOW_PATHS', 'BLOCK_MESSAGE', 'FAIL_CLOSED', 'FORWARD', 'TIMEOUT_MS', 'CACHE_TTL',
 ];
 
-// What a page loads by the dozen. A visitor refused the page gets nothing from these alone.
+// What a page loads by the dozen, and Fastly is there to cache.
 const STATIC = /\.(?:avif|css|gif|ico|jpe?g|js|map|mp4|otf|png|svg|ttf|txt|webm|webp|woff2?|xml)$/i;
 
 /** Looks a visitor up, refuses one your rules match, and hands your site the rest with what was found. */
 export async function handle(request: Request, ip: string): Promise<Response> {
-    // Any copy of the header a visitor sent goes first, which is what lets your site trust it.
-    const headers = new Headers(request.headers);
-    headers.delete(RECORD_HEADER);
+    const headers = withoutRecord(request.headers);
     try {
         const refused = await check(request, ip, headers);
         if (refused !== undefined) {
@@ -44,16 +42,17 @@ export async function handle(request: Request, ip: string): Promise<Response> {
         // A failure of our own never takes your site down.
         console.error('[internetdata] letting a request through after an error:', err);
     }
-    return fetch(new Request(request, { headers: headers }), { backend: ORIGIN });
+    const onward = new Request(request, { headers: headers });
+    // A page made for one visitor must not be served to the next, so what carries a record is never cached.
+    return headers.has(RECORD_HEADER)
+        ? fetch(onward, { backend: ORIGIN, cacheOverride: new CacheOverride('pass') })
+        : fetch(onward, { backend: ORIGIN });
 }
 
 // The refusal of a visitor your rules match. For any other, the record goes on the request's headers.
 async function check(request: Request, ip: string, headers: Headers): Promise<Response | undefined> {
     const warn = onceEach((message) => console.warn(message));
     const path = new URL(request.url).pathname;
-    if (STATIC.test(path)) {
-        return undefined;
-    }
     const parsed = await readSettings();
     if (!parsed.ok) {
         warn(`checking no one until these are fixed: ${parsed.problems.join('; ')}`);
@@ -63,7 +62,8 @@ async function check(request: Request, ip: string, headers: Headers): Promise<Re
     if (isAllowed(settings, ip, path)) {
         return undefined;
     }
-    const client = createClient(settings, USER_AGENT, cachedFetch(pop, settings.apiKey, settings.cacheTtl, callApi));
+    const send = cachedFetch(pop, settings.apiKey, settings.cacheTtl, callApi, warn);
+    const client = createClient(settings, USER_AGENT, 1, send);
     const core = createCore<string>({ client: client, timeoutMs: settings.timeoutMs, retries: 0 }, (address) => address);
     const lookup = await core.evaluate(ip) ?? { blocked: false };
     const verdict = judge(lookup, settings, warn);
@@ -76,7 +76,7 @@ async function check(request: Request, ip: string, headers: Headers): Promise<Re
             return new Response(refused.body, refused);
         }
     }
-    if (settings.forward) {
+    if (settings.forward && !STATIC.test(path)) {
         headers.set(RECORD_HEADER, headerValue(visitorRecord(lookup, verdict)));
     }
     return undefined;
@@ -86,7 +86,11 @@ async function check(request: Request, ip: string, headers: Headers): Promise<Re
 // one there is.
 const pop: Store = {
     get: async (key) => await SimpleCache.get(key)?.text(),
-    set: (key, value, ttlS) => Promise.resolve(SimpleCache.set(key, value, ttlS)),
+    // async, so that a store that throws fails as a promise does.
+    set: async (key, value, ttlS) => {
+        SimpleCache.set(key, value, ttlS);
+        await Promise.resolve();
+    },
 };
 
 function callApi(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
