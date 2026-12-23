@@ -1,0 +1,38 @@
+{
+    "name": "internetdata-fastly",
+    "private": true,
+    "version": "1.0.0",
+    "description": "A Fastly Compute service that looks up every visitor with the InternetData API, and tags or blocks them by country, network, company and privacy signals.",
+    "type": "module",
+    "license": "MIT",
+    "homepage": "https://internetdata.io",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/internetdata/fastly-plugin.git"
+    },
+    "scripts": {
+        "prebuild": "tsc --noEmit",
+        "build": "js-compute-runtime src/index.ts bin/main.wasm",
+        "build:e2e": "js-compute-runtime test/entry.ts bin/e2e.wasm",
+        "start": "fastly compute serve",
+        "deploy": "fastly compute publish",
+        "lint": "eslint",
+        "typecheck": "tsc --noEmit",
+        "test": "node --test test/*.test.ts",
+        "e2e": "node scripts/e2e.mjs"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "dependencies": {
+        "@fastly/js-compute": "^4.4.2",
+        "@internetdata/internetdata": "^3.6.1",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@mslmio/eslint-config": "^2.8.0",
+        "@types/node": "^26.6.12",
+        "eslint": "^10.17.0",
+        "typescript": "^6.0.3"
+    }
+}
