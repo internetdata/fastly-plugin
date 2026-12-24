@@ -64,7 +64,9 @@ async function check(request: Request, ip: string, headers: Headers): Promise<Re
     }
     const send = cachedFetch(pop, settings.apiKey, settings.cacheTtl, callApi, warn);
     const client = createClient(settings, USER_AGENT, 1, send);
-    const core = createCore<string>({ client: client, timeoutMs: settings.timeoutMs, retries: 0 }, (address) => address);
+    const core = createCore<string>({
+        client: client, timeoutMs: settings.timeoutMs, retries: 0, failClosed: settings.failClosed,
+    }, (address) => address);
     const lookup = await core.evaluate(ip) ?? { blocked: false };
     const verdict = judge(lookup, settings, warn);
     if (verdict.matched) {
