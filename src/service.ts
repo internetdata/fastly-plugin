@@ -15,7 +15,7 @@ import { RECORD_HEADER, headerValue, visitorRecord, withoutRecord } from '../lib
 import { refusal } from '../lib/refusal.ts';
 import { judge } from '../lib/rules.ts';
 
-const USER_AGENT = 'internetdata-fastly/1.0.3';
+const USER_AGENT = 'internetdata-fastly/1.0.4';
 
 // The names fastly.toml's [setup] gives what this service uses.
 const ORIGIN = 'origin';

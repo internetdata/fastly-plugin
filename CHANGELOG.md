@@ -2,11 +2,18 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.4 - 2026-12-24
+
+### Fixes
+
+- Publish at all: the config store and the secret store shared a name, which Fastly refuses, so the first `fastly compute publish` ended in a `409`. The secret store is now `internetdata_secrets` ([`f23041d`](https://github.com/internetdata/fastly-plugin/commit/f23041d97cfe8103da652add328e70baed3aef70))
+
 ## 1.0.3 - 2026-12-24
 
 ### Fixes
 
 - Drop a visitor's own copy of the `X-InternetData` header when its name is spelled with a dot, which PHP reads as the same name ([`e5c5241`](https://github.com/internetdata/fastly-plugin/commit/e5c52413f6a023fb297cc4f700ad564f46638781))
+- Stop holding each new visitor for the whole time limit in an outage where the API answers with an error page, or with headers alone ([`f8015bb`](https://github.com/internetdata/fastly-plugin/commit/f8015bb7bdb2f20e4f18a57ca4d1e9149e8fad5c))
 
 ## 1.0.2 - 2026-12-24
 
