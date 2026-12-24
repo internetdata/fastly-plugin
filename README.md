@@ -9,7 +9,7 @@ Fastly's own geolocation already gives a service the visitor's country and netwo
 
 ## Getting Started
 
-You need the [Fastly CLI](https://www.fastly.com/documentation/reference/tools/cli/), signed in to your account, and Node.js 22 or newer.
+You need the [Fastly CLI](https://www.fastly.com/documentation/reference/tools/cli/), signed in to your account, and Node.js 22 or newer. The account needs Compute, which Fastly has you turn on first: **Products** > **Compute** > **Purchase now**. It asks a new account for a card, and its [pricing page](https://www.fastly.com/pricing) says how much of each month is free. Without Compute the publish ends in `Your current plan doesn't include Compute`.
 
 1. Create a free API key, with no card, in the [InternetData console](https://app.internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=fastly-plugin).
 2. Start a project from this repository, in an empty folder:
@@ -46,7 +46,7 @@ Fastly never caches what it fetched with a visitor's record on it, since the nex
 
 ## Settings
 
-Out of the box no one is refused. Your API key is `INTERNETDATA_API_KEY` in the `internetdata` secret store, and every other setting is an item of the `internetdata` config store, which takes effect within seconds and needs no deploy:
+Out of the box no one is refused. Your API key is `INTERNETDATA_API_KEY` in the `internetdata_secrets` secret store, and every other setting is an item of the `internetdata` config store. A change there reaches the edge in about half a minute, with no deploy:
 
 ```bash
 fastly config-store-entry create --store-id=<the store's ID> --key=BLOCK_COUNTRIES --value=CU,IR,KP

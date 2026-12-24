@@ -20,10 +20,10 @@ description = "The InternetData API: keep the address and the port"
 address = "api.internetdata.io"
 port = 443
 
-[setup.secret_stores.internetdata]
+[setup.secret_stores.internetdata_secrets]
 description = "Your InternetData API key"
 
-[setup.secret_stores.internetdata.entries.INTERNETDATA_API_KEY]
+[setup.secret_stores.internetdata_secrets.entries.INTERNETDATA_API_KEY]
 description = "Your InternetData API key, from app.internetdata.io: free, with no card"
 
 [setup.config_stores.internetdata]
@@ -41,7 +41,7 @@ override_host = "www.example.com"
 [local_server.backends.internetdata]
 url = "https://api.internetdata.io"
 
-[[local_server.secret_stores.internetdata]]
+[[local_server.secret_stores.internetdata_secrets]]
 key = "INTERNETDATA_API_KEY"
 env = "INTERNETDATA_API_KEY"
 

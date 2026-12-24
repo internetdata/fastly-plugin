@@ -21,6 +21,8 @@ const USER_AGENT = 'internetdata-fastly/1.0.3';
 const ORIGIN = 'origin';
 const API = 'internetdata';
 const STORE = 'internetdata';
+// Not STORE's name: Fastly refuses a service two stores of one name, though its local runtime takes them.
+const SECRETS = 'internetdata_secrets';
 
 const SETTINGS = [
     'INTERNETDATA_BASE_URL', 'BLOCK', 'BLOCK_COUNTRIES', 'ALLOW_COUNTRIES', 'BLOCK_ASNS', 'BLOCK_COMPANIES', 'ACTION',
@@ -105,7 +107,7 @@ async function readSettings(): Promise<Parsed> {
     for (const name of SETTINGS) {
         env[name] = store.get(name) ?? undefined;
     }
-    const key = await new SecretStore(STORE).get('INTERNETDATA_API_KEY');
+    const key = await new SecretStore(SECRETS).get('INTERNETDATA_API_KEY');
     env['INTERNETDATA_API_KEY'] = key?.plaintext();
     return parseSettings(env);
 }

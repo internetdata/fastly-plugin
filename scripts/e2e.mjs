@@ -54,7 +54,7 @@ async function serve(settings) {
         'manifest_version = 3', 'name = "test"', 'language = "javascript"',
         `[local_server.backends.internetdata]\nurl = "http://127.0.0.1:${api}"`,
         `[local_server.backends.origin]\nurl = "http://127.0.0.1:${site}"`,
-        '[[local_server.secret_stores.internetdata]]\nkey = "INTERNETDATA_API_KEY"\nenv = "INTERNETDATA_API_KEY"',
+        '[[local_server.secret_stores.internetdata_secrets]]\nkey = "INTERNETDATA_API_KEY"\nenv = "INTERNETDATA_API_KEY"',
         '[local_server.config_stores.internetdata]\nformat = "inline-toml"\n[local_server.config_stores.internetdata.contents]',
         ...Object.entries(settings).map(([key, value]) => `"${key}" = "${value}"`),
     ].join('\n'));
