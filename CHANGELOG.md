@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.2 - 2026-12-24
+
+### Fixes
+
+- Say in the log that a visitor was refused, not let through, when a lookup fails under `FAIL_CLOSED` ([`80e5a1a`](https://github.com/internetdata/fastly-plugin/commit/80e5a1afee1883339e296d836020e8461e6a3898))
+- Take a company whose name holds a domain in `BLOCK_COMPANIES`, such as `Amazon.com, Inc.`, which stopped every check ([`80e5a1a`](https://github.com/internetdata/fastly-plugin/commit/80e5a1afee1883339e296d836020e8461e6a3898))
+
 ## 1.0.1 - 2026-12-24
 
 ### Fixes
