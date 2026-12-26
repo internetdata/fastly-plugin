@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.5 - 2026-12-26
+
+### Fixes
+
+- Drop a visitor's own copy of the `X-InternetData` header when its name holds any mark a web server reads as a dash, such as `~` ([`be5b904`](https://github.com/internetdata/fastly-plugin/commit/be5b9043fe0adfaaa0fe0f75fdc25a79e1734e3c))
+- Take SDK 3.9.0, and name an `INTERNETDATA_BASE_URL` with a login in it as a wrong setting ([`be5b904`](https://github.com/internetdata/fastly-plugin/commit/be5b9043fe0adfaaa0fe0f75fdc25a79e1734e3c)), ([`3ca814e`](https://github.com/internetdata/fastly-plugin/commit/3ca814e26fa1bcb985a1bf30ca9b772aaf28084b))
+
 ## 1.0.4 - 2026-12-24
 
 ### Fixes
