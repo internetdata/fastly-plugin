@@ -41,14 +41,25 @@ export async function handle(request: Request, ip: string): Promise<Response> {
         // A failure of our own never takes your site down.
         console.error('[internetdata] letting a request through after an error:', err);
     }
-    // Compute tells your server nothing of who called, so this does, over whatever the visitor wrote.
-    headers.set('fastly-client-ip', ip);
-    headers.set('x-forwarded-for', [headers.get('x-forwarded-for'), ip].filter(Boolean).join(', '));
+    nameCaller(headers, ip);
     const onward = new Request(request, { headers: headers });
     // A page made for one visitor must not be served to the next, so what carries a record is never cached.
     return headers.has(RECORD_HEADER)
         ? fetch(onward, { backend: ORIGIN, cacheOverride: new CacheOverride('pass') })
         : fetch(onward, { backend: ORIGIN });
+}
+
+// Compute tells your server nothing of who called, so this does, over whatever the visitor wrote. PHP reads
+// `X_Forwarded_For` as the same header, so every other spelling of either name goes.
+function nameCaller(headers: Headers, ip: string): void {
+    const before = headers.get('x-forwarded-for');
+    for (const name of [...headers.keys()]) {
+        if (['fastly-client-ip', 'x-forwarded-for'].includes(name.toLowerCase().replace(/[^a-z0-9]/g, '-'))) {
+            headers.delete(name);
+        }
+    }
+    headers.set('fastly-client-ip', ip);
+    headers.set('x-forwarded-for', before === null || before === '' ? ip : `${before}, ${ip}`);
 }
 
 // The refusal of a visitor your rules match. For any other, the record goes on the request's headers.
@@ -83,23 +94,31 @@ async function check(request: Request, ip: string, headers: Headers): Promise<Re
 
 // How long a visitor whose lookup failed isn't looked up again: a page brings dozens of files, and each would wait.
 const FAILED_S = 10;
+const LATELY = 'this visitor\'s last lookup failed, seconds ago';
+
+function refuseCall(): Promise<Response> {
+    return Promise.reject(new Error(LATELY));
+}
 
 async function lookUp(ip: string, settings: Settings, warn: (message: string) => void): Promise<Lookup> {
     const failed = `internetdata/failed/${ip}`;
     const kind = await pop.get(failed).catch(() => undefined);
-    if (kind !== undefined) {
-        const error = new InternetDataError(kind as ErrorKind, 'this visitor\'s last lookup failed, seconds ago');
-        return { ip: ip, error: error, blocked: settings.failClosed };
-    }
-    const send = cachedFetch(pop, settings.apiKey, settings.cacheTtl, callApi, warn);
+    // Under the cache, so an answer that came for the same visitor is used, whatever failed beside it.
+    const send = cachedFetch(pop, settings.apiKey, settings.cacheTtl, kind === undefined ? callApi : refuseCall, warn);
     const client = createClient(settings, USER_AGENT, 1, send);
     const core = createCore<string>({
         client: client, timeoutMs: settings.timeoutMs, retries: 0, failClosed: settings.failClosed,
+        // The lookup that failed has logged why.
+        ...(kind === undefined ? {} : { onWarn: () => undefined }),
     }, (address) => address);
     const lookup = await core.evaluate(ip) ?? { blocked: false };
-    if (lookup.error !== undefined) {
-        await pop.set(failed, lookup.error.kind, FAILED_S).catch(() => undefined);
+    if (lookup.error === undefined) {
+        return lookup;
     }
+    if (kind !== undefined) {
+        return { ...lookup, error: new InternetDataError(kind as ErrorKind, LATELY) };
+    }
+    await pop.set(failed, lookup.error.kind, FAILED_S).catch(() => undefined);
     return lookup;
 }
 

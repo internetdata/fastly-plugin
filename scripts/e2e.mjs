@@ -32,7 +32,7 @@ const api = await listen((req, res) => {
 });
 const site = await listen((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ path: req.url, host: req.headers.host, visitor: req.headers['x-internetdata'] ?? null, from: [req.headers['fastly-client-ip'], req.headers['x-forwarded-for']] }));
+    res.end(JSON.stringify({ path: req.url, host: req.headers.host, visitor: req.headers['x-internetdata'] ?? null, from: [req.headers['fastly-client-ip'], req.headers['x-forwarded-for']], names: Object.keys(req.headers) }));
 });
 
 async function listen(handler) {
@@ -99,7 +99,9 @@ try {
     assert.deepEqual([lookups[0].ip, lookups[0].auth], [VPN, 'Bearer test-key']);
     assert.match(lookups[0].agent, new RegExp(`^internetdata-fastly/${version.replaceAll('.', '\\.')} internetdata`));
 
-    const claimed = await (await plain.get('/again', VPN, { 'x-forwarded-for': '1.2.3.4', 'fastly-client-ip': '1.2.3.4' })).json();
+    const forged = { 'x-forwarded-for': '1.2.3.4', 'fastly-client-ip': '1.2.3.4', 'Fastly_Client_IP': '1.2.3.4', 'X.Forwarded.For': '1.2.3.4' };
+    const claimed = await (await plain.get('/again', VPN, forged)).json();
+    assert.deepEqual(claimed.names.filter((name) => /[_.]/.test(name)), [], 'nor in a spelling PHP reads as the same header');
     assert.deepEqual(claimed.from, [VPN, `1.2.3.4, ${VPN}`], 'your server hears who called, whatever they wrote');
     assert.equal(lookups.length, 1, 'Fastly\'s cache keeps the answer from one request to the next');
 
@@ -127,6 +129,12 @@ try {
     const asked = lookups.length;
     const again = await visitorOf(await plain.get('/next', '185.65.134.5'));
     assert.deepEqual([again.error, lookups.length], ['network', asked], 'and the page\'s other files don\'t each wait for it');
+
+    let calls = 0;
+    answer = (ip) => ({ ...paid, ip: ip, delay: calls++ === 0 ? 4000 : 0 });
+    await Promise.all(['/a', '/b'].map((path) => plain.get(path, '185.65.134.6')));
+    const kept = await visitorOf(await plain.get('/c', '185.65.134.6'));
+    assert.deepEqual([kept.error, kept.result?.ip], [undefined, '185.65.134.6'], 'an answer that came is used, whatever failed beside it');
 
     assert.equal((await (await broken.get('/', VPN)).json()).visitor, null, 'a setting that is wrong checks no one');
     assert.match(broken.log(), /BLOCK names "proxies"/);
