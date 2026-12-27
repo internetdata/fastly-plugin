@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.6 - 2026-12-27
+
+### Fixes
+
+- Say in the log when `BLOCK_COMPANIES` reads names with only commas between them, such as `Example Inc, Acme Inc`, as one company. Put a semicolon between two ([`23d4bff`](https://github.com/internetdata/fastly-plugin/commit/23d4bffa7f07c5b10e39508421c53f111ab50bce))
+- Take an `INTERNETDATA_BASE_URL` with an `@` in its path, which was refused as a login ([`7001a07`](https://github.com/internetdata/fastly-plugin/commit/7001a071e37eaf6f3f06ebdd028d981a70351c76))
+- Take SDK 3.9.1, which recognizes four more crawlers ([`0c59ba1`](https://github.com/internetdata/fastly-plugin/commit/0c59ba131a9300a20b2a371fa8a677d83c7237bc))
+
 ## 1.0.5 - 2026-12-26
 
 ### Fixes
