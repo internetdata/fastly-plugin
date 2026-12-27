@@ -32,7 +32,7 @@ const api = await listen((req, res) => {
 });
 const site = await listen((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ path: req.url, host: req.headers.host, visitor: req.headers['x-internetdata'] ?? null }));
+    res.end(JSON.stringify({ path: req.url, host: req.headers.host, visitor: req.headers['x-internetdata'] ?? null, from: [req.headers['fastly-client-ip'], req.headers['x-forwarded-for']] }));
 });
 
 async function listen(handler) {
@@ -99,7 +99,8 @@ try {
     assert.deepEqual([lookups[0].ip, lookups[0].auth], [VPN, 'Bearer test-key']);
     assert.match(lookups[0].agent, new RegExp(`^internetdata-fastly/${version.replaceAll('.', '\\.')} internetdata`));
 
-    await plain.get('/again', VPN);
+    const claimed = await (await plain.get('/again', VPN, { 'x-forwarded-for': '1.2.3.4', 'fastly-client-ip': '1.2.3.4' })).json();
+    assert.deepEqual(claimed.from, [VPN, `1.2.3.4, ${VPN}`], 'your server hears who called, whatever they wrote');
     assert.equal(lookups.length, 1, 'Fastly\'s cache keeps the answer from one request to the next');
 
     await plain.get('/v6', '2606:4700::1111');
@@ -123,6 +124,9 @@ try {
     answer = (ip) => ({ ...paid, ip: ip, delay: 4000 });
     const slow = await visitorOf(await plain.get('/', '185.65.134.5'));
     assert.deepEqual([slow.error, slow.matched], ['network', false], 'a slow lookup lets the visitor through');
+    const asked = lookups.length;
+    const again = await visitorOf(await plain.get('/next', '185.65.134.5'));
+    assert.deepEqual([again.error, lookups.length], ['network', asked], 'and the page\'s other files don\'t each wait for it');
 
     assert.equal((await (await broken.get('/', VPN)).json()).visitor, null, 'a setting that is wrong checks no one');
     assert.match(broken.log(), /BLOCK names "proxies"/);

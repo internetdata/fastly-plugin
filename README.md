@@ -29,7 +29,9 @@ You need the [Fastly CLI](https://www.fastly.com/documentation/reference/tools/c
 
 ## Read the visitor
 
-Every request reaches your site with the visitor in the `X-InternetData` header, as JSON. The service deletes any copy a visitor sends, so your site can trust it, as long as Fastly is the only way in.
+Every request reaches your site with the visitor in the `X-InternetData` header, as JSON. The service deletes any copy a visitor sends, so your site can trust it, as long as your service is the only way in. Allowing Fastly's addresses alone doesn't make sure of that, since every Fastly customer shares them. A client certificate on the `origin` backend does.
+
+The visitor's address comes in `Fastly-Client-IP` too, and at the end of `X-Forwarded-For`.
 
 ```json
 {"ip":"185.65.134.1","matched":true,"signals":["vpn"],"result":{"ip":"185.65.134.1","is_vpn":true,"location":{"country":"NL","city":"Amsterdam"},"asn":{"asn":39351,"name":"31173 Services AB"}}}
@@ -61,9 +63,9 @@ fastly config-store-entry create --store-id=<the store's ID> --key=BLOCK_COUNTRI
 | `BLOCK_COMPANIES` | | Companies to act on by domain or full name, separated by semicolons, such as `example.com; Example Hosting, Inc.` |
 | `ACTION` | `block` | `block` answers a visitor who matches with a `403`; `log` lets them through marked |
 | `ALLOW_IPS` | | Addresses and ranges never looked up, such as `203.0.113.7, 2001:db8::/32` |
-| `ALLOW_PATHS` | | Path prefixes never looked up, such as `/webhooks/, /api/health`. A path with an encoded slash or dot in it is looked up all the same |
+| `ALLOW_PATHS` | | Path prefixes never looked up, such as `/webhooks/, /api/health`. A path that can step out of them, such as `/webhooks/..%2Fadmin`, is looked up all the same |
 | `BLOCK_MESSAGE` | | The sentence a refused visitor reads, in place of one naming what was found |
-| `FAIL_CLOSED` | `false` | `true` refuses visitors while the API can't be reached |
+| `FAIL_CLOSED` | `false` | `true` refuses visitors while the API can't be reached, and asks them to try again in a minute |
 | `FORWARD` | `true` | Whether the answer reaches your site |
 | `TIMEOUT_MS` | `2500` | How long a lookup may hold a request before the visitor is let through |
 | `CACHE_TTL` | `3600` | How long an answer is kept, in seconds |
@@ -89,7 +91,7 @@ A crawler whose operator vouches for its address, such as Googlebot, is never re
 
 ## Costs and failures
 
-An address is looked up once an hour in each Fastly location, whatever it asks for, and the answer is kept in that location's cache. If the API doesn't answer within `TIMEOUT_MS`, or your quota is used up, the visitor goes through and the header says why, unless `FAIL_CLOSED` is `true`. A setting that's wrong stops the service checking anyone until it's fixed, and its log names it: `fastly log-tail` shows it.
+An address is looked up once an hour in each Fastly location, whatever it asks for, and the answer is kept in that location's cache. If the API doesn't answer within `TIMEOUT_MS`, or your quota is used up, the visitor goes through and the header says why, unless `FAIL_CLOSED` is `true`. That visitor isn't looked up again for ten seconds, so one slow lookup doesn't hold up every file on a page. A setting that's wrong stops the service checking anyone until it's fixed, and its log names it: `fastly log-tail` shows it.
 
 ## What it sends
 
