@@ -2,6 +2,18 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.7 - 2026-12-27
+
+### Fixes
+
+- Tell your server who called, in `Fastly-Client-IP` and at the end of `X-Forwarded-For`. Compute sends neither, and passed on what the visitor wrote ([`ac188d0`](https://github.com/internetdata/fastly-plugin/commit/ac188d00a13722b226adcf53cf1acfc6ca2fd07b), [`76811da`](https://github.com/internetdata/fastly-plugin/commit/76811da3d28b700b8eac3e91dc245ac73b491931))
+- Look up a path that can step out of `ALLOW_PATHS`, such as `/webhooks/..%252Fadmin`, which was taken for one under `/webhooks/`. A visitor you refuse could get in that way ([`ac188d0`](https://github.com/internetdata/fastly-plugin/commit/ac188d00a13722b226adcf53cf1acfc6ca2fd07b), [`76811da`](https://github.com/internetdata/fastly-plugin/commit/76811da3d28b700b8eac3e91dc245ac73b491931))
+- Keep a failed lookup for ten seconds, so a page with 30 files no longer waits out `TIMEOUT_MS` for each ([`ac188d0`](https://github.com/internetdata/fastly-plugin/commit/ac188d00a13722b226adcf53cf1acfc6ca2fd07b), [`76811da`](https://github.com/internetdata/fastly-plugin/commit/76811da3d28b700b8eac3e91dc245ac73b491931))
+- Ask a visitor no answer came for to try again in a minute, where `FAIL_CLOSED` showed them your `BLOCK_MESSAGE` ([`ac188d0`](https://github.com/internetdata/fastly-plugin/commit/ac188d00a13722b226adcf53cf1acfc6ca2fd07b))
+- Leave `/webhooks/group%2Fproject` alone with `ALLOW_PATHS=/webhooks/`, since it steps out of nothing ([`ac188d0`](https://github.com/internetdata/fastly-plugin/commit/ac188d00a13722b226adcf53cf1acfc6ca2fd07b))
+- Keep the `X-InternetData` header within 7,000 characters when a name in it is very long ([`ac188d0`](https://github.com/internetdata/fastly-plugin/commit/ac188d00a13722b226adcf53cf1acfc6ca2fd07b), [`76811da`](https://github.com/internetdata/fastly-plugin/commit/76811da3d28b700b8eac3e91dc245ac73b491931))
+- Cache answers when `INTERNETDATA_BASE_URL` has a path ([`ac188d0`](https://github.com/internetdata/fastly-plugin/commit/ac188d00a13722b226adcf53cf1acfc6ca2fd07b))
+
 ## 1.0.6 - 2026-12-27
 
 ### Fixes
