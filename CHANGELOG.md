@@ -2,6 +2,15 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.8 - 2026-12-28
+
+### Fixes
+
+- Look up a path that steps out of `ALLOW_PATHS` in front of a `%00`, such as `/webhooks/..%00x`. A server that stops reading there takes it for `/`, and it was taken for one under `/webhooks/` ([`93068a1`](https://github.com/internetdata/fastly-plugin/commit/93068a1df2596b3a91bd506c5d942aceb72226f6), [`a4aae25`](https://github.com/internetdata/fastly-plugin/commit/a4aae255195565bb8b2970c675bb572be2d65ada))
+- Cut a name in the `X-InternetData` header only where leaving out the rest isn't enough, and never in the middle of a character. PHP refused the whole header over half of one ([`93068a1`](https://github.com/internetdata/fastly-plugin/commit/93068a1df2596b3a91bd506c5d942aceb72226f6))
+- Go on looking visitors up after one lookup is refused by a gateway's own page, where every lookup stopped for half a minute ([`a4aae25`](https://github.com/internetdata/fastly-plugin/commit/a4aae255195565bb8b2970c675bb572be2d65ada))
+- Keep a login out of the log when it's written into `INTERNETDATA_BASE_URL` with no `https://` in front ([`a4aae25`](https://github.com/internetdata/fastly-plugin/commit/a4aae255195565bb8b2970c675bb572be2d65ada))
+
 ## 1.0.7 - 2026-12-27
 
 ### Fixes
