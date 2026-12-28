@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.10 - 2026-12-28
+
+### Fixes
+
+- Look up more paths that can step out of `ALLOW_PATHS`: ones with a dot or slash encoded twice in part (`/webhooks/..%e0%2580%25afadmin`), in broken UTF-8, or written as a look-alike such as the full-width dot. A visitor you refuse could get in with one on a server that still takes it for one ([`0638630`](https://github.com/internetdata/fastly-plugin/commit/06386308318834049600b8ca2f536d5857fbb168), [`19bae50`](https://github.com/internetdata/fastly-plugin/commit/19bae504b392fadd340675faebf1a6c0eb6416d0), [`5428423`](https://github.com/internetdata/fastly-plugin/commit/5428423964d0738fc46a9ba833800a0f83404b2c))
+- Take a domain and a legal form with dots, such as `Example.com, S.R.L`, in `BLOCK_COMPANIES` again. It switched every check off since the last release ([`19bae50`](https://github.com/internetdata/fastly-plugin/commit/19bae504b392fadd340675faebf1a6c0eb6416d0), [`5428423`](https://github.com/internetdata/fastly-plugin/commit/5428423964d0738fc46a9ba833800a0f83404b2c))
+- Leave `INTERNETDATA_BASE_URL` out of the log when an address with a zone, such as `fe80::1%x`, is answered as a bad request. A visitor can write one where the app runs off its platform ([`0638630`](https://github.com/internetdata/fastly-plugin/commit/06386308318834049600b8ca2f536d5857fbb168))
+
 ## 1.0.9 - 2026-12-28
 
 ### Fixes
