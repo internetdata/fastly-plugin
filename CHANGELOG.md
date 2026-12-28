@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.9 - 2026-12-28
+
+### Fixes
+
+- Look up every path that can step out of `ALLOW_PATHS`, whatever is written between or in place of its dots. `/webhooks/..%20x`, `/webhooks/%2%00e%2%00e%00x` and `/webhooks/%c0%ae%c0%ae/admin` got past, so a visitor you refuse could get in that way ([`4a79ed2`](https://github.com/internetdata/fastly-plugin/commit/4a79ed253f9f366e4c00af78b536f8c3d128b41f), [`850658b`](https://github.com/internetdata/fastly-plugin/commit/850658b4001b76006736156b6902fa69517fcbd5))
+- Rest the lookups for half a minute when a gateway answers three in a row with a refusal page of its own. Each visitor waited for one ([`4a79ed2`](https://github.com/internetdata/fastly-plugin/commit/4a79ed253f9f366e4c00af78b536f8c3d128b41f))
+- Say in the log when every lookup is answered as a bad request, as with a wrong `INTERNETDATA_BASE_URL`. Nobody was checked and nothing said so ([`850658b`](https://github.com/internetdata/fastly-plugin/commit/850658b4001b76006736156b6902fa69517fcbd5))
+- Take a company that ends in a legal form with dots, such as `Example Hosting, S.R.L`, in `BLOCK_COMPANIES`. It switched every check off ([`850658b`](https://github.com/internetdata/fastly-plugin/commit/850658b4001b76006736156b6902fa69517fcbd5))
+- README: go by the `X-InternetData` header to see that a setting is wrong, since `fastly log-tail` can stay empty on a live service ([`4a79ed2`](https://github.com/internetdata/fastly-plugin/commit/4a79ed253f9f366e4c00af78b536f8c3d128b41f))
+
 ## 1.0.8 - 2026-12-28
 
 ### Fixes
