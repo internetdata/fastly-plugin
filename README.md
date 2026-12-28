@@ -85,13 +85,13 @@ fastly config-store-entry create --store-id=<the store's ID> --key=BLOCK_COUNTRI
 | `hosting` | Servers at hosting and cloud providers | a paid plan |
 | `smtp` | Addresses that run a mail server | a paid plan that includes it |
 
-Country and network rules work on a free key, and company rules on a paid plan that includes the company, at the volume you need. The [pricing page](https://internetdata.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=fastly-plugin) says which plan answers what. A rule on something your plan doesn't answer never matches, and the service logs that.
+Country and network rules work on a free key, and company rules on a paid plan that includes the company, at the volume you need. The [pricing page](https://internetdata.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=fastly-plugin) says which plan answers what. A rule on something your plan doesn't answer never matches, and that field is then missing from `result`.
 
-A crawler whose operator vouches for its address, such as Googlebot, is never refused, where your plan answers `bot`. Without that, let the ranges your search engines publish through with `ALLOW_IPS` before you act on `hosting` or let in only some countries. The log reminds you once. A privacy relay is judged as a relay alone, even where it runs on a hosting network or its address is also seen in a proxy pool.
+A crawler whose operator vouches for its address, such as Googlebot, is never refused, where your plan answers `bot`. Without that, let the ranges your search engines publish through with `ALLOW_IPS` before you act on `hosting` or let in only some countries. A privacy relay is judged as a relay alone, even where it runs on a hosting network or its address is also seen in a proxy pool.
 
 ## Costs and failures
 
-An address is looked up once an hour in each Fastly location, whatever it asks for, and the answer is kept in that location's cache. If the API doesn't answer within `TIMEOUT_MS`, or your quota is used up, the visitor goes through and the header says why, unless `FAIL_CLOSED` is `true`. That visitor isn't looked up again for ten seconds, so one slow lookup doesn't hold up every file on a page. A setting that's wrong stops the service checking anyone until it's fixed, and its log names it: `fastly log-tail` shows it.
+An address is looked up once an hour in each Fastly location, whatever it asks for, and the answer is kept in that location's cache. If the API doesn't answer within `TIMEOUT_MS`, or your quota is used up, the visitor goes through and the header says why, unless `FAIL_CLOSED` is `true`. That visitor isn't looked up again for ten seconds, so one slow lookup doesn't hold up every file on a page. A setting that's wrong stops the service checking anyone until it's fixed, and requests then reach your site without the `X-InternetData` header. Go by the header, since `fastly log-tail` can stay empty on a live service.
 
 ## What it sends
 
