@@ -113,7 +113,14 @@ try {
     assert.equal((await rules.get('/index.php/x.css', VPN)).status, 403, 'and is refused as any other path');
     lookups.length = 0;
     await rules.get('/health', '185.65.134.3');
+    for (const path of ['/health/caf%C3%A9.pdf', '/health/50%ef%bc%85.pdf', '/health/f%FCr']) {
+        await rules.get(path, '185.65.134.3');
+    }
     assert.equal(lookups.length, 0, 'an allowed path is not looked up');
+    // Fastly's runtime lacks some of what Node.js has, and an error here would let the visitor through.
+    for (const path of ['/health/%C3%A9/%252e%252e%252Fadmin', '/health/%ef%bc%8e%ef%bc%8e/admin', '/health/.%c2%ad./admin']) {
+        assert.equal((await rules.get(path, VPN)).status, 403, path);
+    }
 
     const refused = await rules.get('/', VPN, { accept: 'text/html' });
     assert.deepEqual([refused.status, refused.headers.get('content-type')], [403, 'text/html; charset=utf-8']);
