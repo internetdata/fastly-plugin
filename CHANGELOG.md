@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.11 - 2026-12-29
+
+### Fixes
+
+- Leave ordinary file names alone under `ALLOW_PATHS`. One with a full-width sign, a percent sign or an accent in an old encoding, such as `50％.pdf`, was looked up, and its visitor could be refused ([`701f232`](https://github.com/internetdata/fastly-plugin/commit/701f232595e5de658766160687fc570d31490628), [`8eb7458`](https://github.com/internetdata/fastly-plugin/commit/8eb745888858bb20acaf2f154e9bee6ed0b70d2c), [`5d5336c`](https://github.com/internetdata/fastly-plugin/commit/5d5336cd63a43c3aa211219f1f607b2c6fc9a768))
+- Look up more paths that can step out of `ALLOW_PATHS`, such as `/webhooks/%ef%b8%b0/admin`, and any that is too long or too tangled to read through ([`701f232`](https://github.com/internetdata/fastly-plugin/commit/701f232595e5de658766160687fc570d31490628), [`8eb7458`](https://github.com/internetdata/fastly-plugin/commit/8eb745888858bb20acaf2f154e9bee6ed0b70d2c), [`5d5336c`](https://github.com/internetdata/fastly-plugin/commit/5d5336cd63a43c3aa211219f1f607b2c6fc9a768))
+- Name an `INTERNETDATA_BASE_URL` with an `@` in its path as a wrong setting. The InternetData library refuses one from this version on, and every visitor would have been let through ([`8eb7458`](https://github.com/internetdata/fastly-plugin/commit/8eb745888858bb20acaf2f154e9bee6ed0b70d2c))
+- Take `Example.com, S.R.L;` as one company in `BLOCK_COMPANIES`, as the semicolon after it says ([`8eb7458`](https://github.com/internetdata/fastly-plugin/commit/8eb745888858bb20acaf2f154e9bee6ed0b70d2c), [`5d5336c`](https://github.com/internetdata/fastly-plugin/commit/5d5336cd63a43c3aa211219f1f607b2c6fc9a768))
+- Take the InternetData library's 3.10.1, which recognizes three more crawlers ([`701f232`](https://github.com/internetdata/fastly-plugin/commit/701f232595e5de658766160687fc570d31490628))
+
 ## 1.0.10 - 2026-12-28
 
 ### Fixes
