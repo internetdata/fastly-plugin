@@ -72,7 +72,7 @@ async function check(request: Request, ip: string, headers: Headers): Promise<Re
         return undefined;
     }
     const settings = parsed.settings;
-    if (isAllowed(settings, ip, request.url)) {
+    if (isAllowed(settings, ip, request.url, headers.keys())) {
         return undefined;
     }
     const lookup = await lookUp(ip, settings, warn);

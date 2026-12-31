@@ -117,8 +117,9 @@ try {
         await rules.get(path, '185.65.134.3');
     }
     assert.equal(lookups.length, 0, 'an allowed path is not looked up');
+    assert.equal((await rules.get('/health', VPN, { 'X-Rewrite-URL': '/status' })).status, 403);
     // Fastly's runtime lacks some of what Node.js has, and an error here would let the visitor through.
-    for (const path of ['/health/%C3%A9/%252e%252e%252Fadmin', '/health/%ef%bc%8e%ef%bc%8e/admin', '/health/.%c2%ad./admin']) {
+    for (const path of ['/health/%C3%A9/%252e%252e%252Fadmin', '/health/%ef%bc%8e%ef%bc%8e/admin', '/health/.%c2%ad./admin', '/health/%uff0e%uff0e%ud83d%ude00admin']) {
         assert.equal((await rules.get(path, VPN)).status, 403, path);
     }
 
