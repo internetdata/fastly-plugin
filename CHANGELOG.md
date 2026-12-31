@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.15 - 2026-12-31
+
+### Fixes
+
+- Check the visitor when a header can send a request for an allowed path to a different page. An address you allowed still gets through ([`9789853`](https://github.com/internetdata/fastly-plugin/commit/9789853caf7190a30a2e430f3f28e7c8f924c5f8))
+- Check more paths that can leave an allowed directory and leave file names with a dot beside an emoji alone ([`9789853`](https://github.com/internetdata/fastly-plugin/commit/9789853caf7190a30a2e430f3f28e7c8f924c5f8))
+
 ## 1.0.14 - 2026-12-31
 
 ### Fixes

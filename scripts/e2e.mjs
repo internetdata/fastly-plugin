@@ -110,6 +110,8 @@ try {
     assert.equal(lookups.length, 2, 'an IPv6 address\'s too');
 
     assert.equal((await (await plain.get('/logo.svg', VPN)).json()).visitor, null, 'what Fastly caches carries no record');
+    const routed = await visitorOf(await plain.get('/logo.svg', VPN, { 'X-Rewrite-URL': '/account' }));
+    assert.equal(routed?.ip, VPN, 'a page chosen by a routing header gets the visitor record');
     assert.equal((await rules.get('/index.php/x.css', VPN)).status, 403, 'and is refused as any other path');
     lookups.length = 0;
     await rules.get('/health', '185.65.134.3');

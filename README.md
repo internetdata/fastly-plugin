@@ -44,7 +44,7 @@ $visitor = json_decode($_SERVER['HTTP_X_INTERNETDATA'] ?? 'null', true);
 $country = $visitor['result']['location']['country'] ?? null;
 ```
 
-Fastly never caches what it fetched with a visitor's record on it, since the next visitor would be served theirs. Images, scripts, stylesheets and fonts carry no record and are cached as your site says, and so is everything else once `FORWARD` is `false`. Your rules apply to every path alike.
+Fastly never caches what it fetched with a visitor's record on it, since the next visitor would be served theirs. Images, scripts, stylesheets and fonts carry no record and are cached as your site says, and so is everything else once `FORWARD` is `false`. If a routing header can select a different page, Fastly skips the cache and forwards the record even for an image URL, unless you turned forwarding off. Your rules apply to every path alike.
 
 ## Settings
 
@@ -63,7 +63,7 @@ fastly config-store-entry create --store-id=<the store's ID> --key=BLOCK_COUNTRI
 | `BLOCK_COMPANIES` | | Companies to act on by domain or full name, separated by semicolons, such as `example.com; Example Hosting, Inc.` |
 | `ACTION` | `block` | `block` answers a visitor who matches with a `403`; `log` lets them through marked |
 | `ALLOW_IPS` | | Addresses and ranges never looked up, such as `203.0.113.7, 2001:db8::/32` |
-| `ALLOW_PATHS` | | Skip lookups for paths starting with one of these prefixes, such as `/webhooks/, /api/health`. A path that can lead outside the prefix, or a request with `X-Original-URL` or `X-Rewrite-URL`, still gets checked unless the address is in `ALLOW_IPS` |
+| `ALLOW_PATHS` | | Skip lookups for paths starting with one of these prefixes, such as `/webhooks/, /api/health`. A path that can lead outside the prefix, or a request with `X-Original-URL`, `X-Rewrite-URL`, `SCRIPT_NAME` or `PATH_INFO`, still gets checked unless the address is in `ALLOW_IPS` |
 | `BLOCK_MESSAGE` | | The sentence a refused visitor reads, in place of one naming what was found |
 | `FAIL_CLOSED` | `false` | `true` refuses visitors while the API can't be reached, and asks them to try again in a minute |
 | `FORWARD` | `true` | Whether the answer reaches your site |
