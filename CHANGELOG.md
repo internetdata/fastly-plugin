@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.14 - 2026-12-31
+
+### Fixes
+
+- Look up more paths that can step out of `ALLOW_PATHS`, such as `/webhooks/.%C2.%E9admin` and `/webhooks/%c0%ae%c0%ae%c0%c0admin` ([`8ea93d6`](https://github.com/internetdata/fastly-plugin/commit/8ea93d6c4464b15ebd588748b32533ac6d25bdd1), [`7227607`](https://github.com/internetdata/fastly-plugin/commit/722760706c2c86b9f41c0508b34670093b06900d))
+- Leave names such as `%8A.%8A.%8Akoda.pdf` alone under `ALLOW_PATHS`, where every initial is an accent in an old encoding ([`8ea93d6`](https://github.com/internetdata/fastly-plugin/commit/8ea93d6c4464b15ebd588748b32533ac6d25bdd1))
+
 ## 1.0.13 - 2026-12-30
 
 ### Fixes
