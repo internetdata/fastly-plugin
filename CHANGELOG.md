@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.16 - 2026-12-31
+
+### Fixes
+
+- Check visitors when the server can strip an allowed prefix using `X-Script-Name` ([`7e90dd9`](https://github.com/internetdata/fastly-plugin/commit/7e90dd9f9e2c2e3eb3d90bbdf4b08a8a42eb2d94))
+- Check the last part of an allowed prefix for a dot even when it is encoded, without looking up ordinary files deeper in that folder ([`7e90dd9`](https://github.com/internetdata/fastly-plugin/commit/7e90dd9f9e2c2e3eb3d90bbdf4b08a8a42eb2d94))
+
 ## 1.0.15 - 2026-12-31
 
 ### Fixes
