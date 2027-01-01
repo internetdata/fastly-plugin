@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.17 - 2027-01-01
+
+### Fixes
+
+- Check the visitor when an allowed prefix ends in a dot and the server can stop reading the path there. ([`f562193`](https://github.com/internetdata/fastly-plugin/commit/f562193b4971b67c412be56d74b5c176b00da15d))
+- File names that start with a dot and a space still match, even with a percent sign in the name ([`396c4bd`](https://github.com/internetdata/fastly-plugin/commit/396c4bd21a894c74b3c65243a1ffd568b8bbe1ad))
+
 ## 1.0.16 - 2026-12-31
 
 ### Fixes
