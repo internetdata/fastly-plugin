@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.18 - 2027-01-02
+
+### Fixes
+
+- Check the visitor at a path such as `/assets../admin` when `/assets` is allowed. A server that puts a folder in the prefix's place could open a folder beside it with no check ([`f689865`](https://github.com/internetdata/fastly-plugin/commit/f68986578a33912be173afb835bb26c0580072b4), [`c102e7a`](https://github.com/internetdata/fastly-plugin/commit/c102e7a3db0305b83d33ae1ce9b234e4a5004eb8))
+- After an allowed prefix that ends in a dot, check the visitor where a server could stop reading the path behind a space or a stray byte too ([`f689865`](https://github.com/internetdata/fastly-plugin/commit/f68986578a33912be173afb835bb26c0580072b4))
+
 ## 1.0.17 - 2027-01-01
 
 ### Fixes
