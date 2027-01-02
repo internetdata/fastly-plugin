@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.19 - 2027-01-02
+
+### Fixes
+
+- Take `s.r.l`, `s.p.a` or `b.v` in lowercase behind a company's name in `BLOCK_COMPANIES`, as in `Example Hosting, s.r.l`. It was refused as a wrong setting, and then every visitor got in ([`a000213`](https://github.com/internetdata/fastly-plugin/commit/a0002139b83d8950345cbfd29172fe92b51b2db3))
+- Check the visitor at more spellings of a path out of `/assets`, such as `/assets/img..%E9/admin` and `/assets/img..%00x` ([`1effc85`](https://github.com/internetdata/fastly-plugin/commit/1effc859b3ad83511c34ecbfa99e687205537d82))
+
 ## 1.0.18 - 2027-01-02
 
 ### Fixes
